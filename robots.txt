@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.aerofeb.com/sitemap.xml
+Sitemap: https://usamamughal0033.github.io/AEROFEB/sitemap.xml
