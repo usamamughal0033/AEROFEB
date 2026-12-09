@@ -344,25 +344,42 @@ const CONFIG = {
   const svcBar = $('.svc-bar span');
   const desktopMQ = window.matchMedia('(min-width: 901px)');
   let svcIndex = 0;
+  const svcNo2 = $('.js-svc-no2');
+  const svcBar2 = $('.svc-ctrl__bar span');
   function setSvc(i) {
     if (i === svcIndex) return;
     svcIndex = i;
     svcSlides.forEach((s, k) => s.classList.toggle('is-active', k === i));
     svcBtns.forEach((b, k) => b.classList.toggle('is-active', k === i));
-    if (svcNo) svcNo.textContent = String(i + 1).padStart(2, '0');
+    const no = String(i + 1).padStart(2, '0');
+    if (svcNo) svcNo.textContent = no;
+    if (svcNo2) svcNo2.textContent = no;
   }
   function svcProgress() {
-    if (!svcScroll || !desktopMQ.matches) return;
+    if (!svcScroll) return;
     const r = svcScroll.getBoundingClientRect();
     const span = r.height - window.innerHeight;
     const p = clamp(-r.top / (span || 1));
     setSvc(Math.min(svcSlides.length - 1, Math.floor(p * svcSlides.length)));
     if (svcBar) svcBar.style.transform = `scaleY(${p})`;
+    if (svcBar2) svcBar2.style.transform = `scaleX(${p})`;
   }
   if (lenis) lenis.on('scroll', svcProgress);
   window.addEventListener('scroll', svcProgress, { passive: true });
   window.addEventListener('resize', svcProgress);
   svcProgress();
+  // portfolio progress line (narrow screens; desktop is scroll-driven)
+  const workTrack = $('.work__track');
+  const workBar = $('.work__bar span');
+  if (workTrack && workBar) {
+    const updWork = () => {
+      if (workBar) workBar.style.transform = `scaleX(${Math.max(0.08, (workTrack.scrollLeft + workTrack.clientWidth) / workTrack.scrollWidth)})`;
+    };
+    workTrack.addEventListener('scroll', updWork, { passive: true });
+    window.addEventListener('resize', updWork);
+    updWork();
+  }
+
   svcBtns.forEach((b, i) => b.addEventListener('click', () => {
     const r = svcScroll.getBoundingClientRect();
     const span = r.height - window.innerHeight;

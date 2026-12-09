@@ -382,11 +382,11 @@ html:not(.has-scene) .hero__word { opacity: .45; }
 /* cards take each render's own shape — nothing is cropped */
 .work { --cardH: clamp(300px, 56vh, 540px); }
 .card { margin: 0; flex: 0 0 auto; display: flex; flex-direction: column; scroll-snap-align: start; }
-.card__btn { display: block; overflow: hidden; border-radius: 4px; background: var(--char); cursor: none; }
+.card__btn { display: block; overflow: hidden; border-radius: 4px; background: transparent; cursor: none; }
 @media (hover: none), (pointer: coarse) { .card__btn { cursor: pointer; } }
 .card__btn img {
   /* fixed height + width from the img's width/height attributes = known size before the lazy image loads */
-  height: var(--cardH); width: auto; max-width: min(86vw, 900px); object-fit: contain;
+  height: var(--cardH); width: auto; max-width: min(86vw, 900px); object-fit: contain; object-position: center bottom;
   filter: grayscale(1) contrast(1.04); transform: scale(1.04);
   transition: filter .9s var(--ease), transform 1.2s var(--ease);
 }
@@ -541,6 +541,8 @@ html:not(.js) .process__line span { transform: none; }
 .lightbox__close:hover { background: var(--white); color: var(--black); }
 .lightbox__cap { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; color: var(--silver); font-size: 14px; }
 
+.svc-ctrl, .work__ctrl { display: none; }
+
 /* ---------- Reveal (JS adds .is-in) ---------- */
 .js .reveal { opacity: 0; transform: translateY(40px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); }
 .js .reveal.is-in { opacity: 1; transform: none; }
@@ -557,14 +559,34 @@ html:not(.js) .process__line span { transform: none; }
   .nav__links, .nav__cta { display: none; }
   .nav__toggle { display: block; }
   .hero__meta--right { display: none; }
-  .svc-scroll { height: auto; }
-  .svc-stage { position: relative; height: auto; min-height: 0; display: block; padding: 24px var(--pad) 0; }
+  /* services: same scroll-driven stage as desktop, stacked for phones */
+  .svc-scroll { height: calc(100vh + 6 * 60vh); height: calc(100svh + 6 * 60svh); }
+  .svc-stage { display: grid; grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; height: 100vh; height: 100svh; min-height: 0; padding: 80px 0 22px; }
   .svc-nav, .svc-side { display: none; }
-  .svc-slides { height: auto; display: grid; gap: 72px; }
-  .svc { position: static; grid-template-rows: auto; pointer-events: auto; }
-  .svc__fig { height: auto; }
-  .svc__fig img { position: static; max-height: 62vh; margin: 0 auto; clip-path: none; transform: none; filter: none; }
-  .svc__text > * { opacity: 1; transform: none; }
+  .svc { padding: 0 var(--pad); gap: 18px; }
+  .svc__text { gap: 10px; }
+  .svc__text p { font-size: 15px; }
+  .svc-ctrl { display: flex; align-items: center; gap: 16px; padding: 0 var(--pad); }
+  .svc-ctrl__no { font-size: 12px; letter-spacing: .18em; color: var(--gray); font-variant-numeric: tabular-nums; }
+  .svc-ctrl__no b { color: var(--white); font-weight: 500; }
+  .svc-ctrl__bar { flex: 1; height: 1px; background: var(--graphite); position: relative; overflow: hidden; }
+  .svc-ctrl__bar span { position: absolute; inset: 0; background: var(--white); transform-origin: left; transform: scaleX(0); }
+  /* portfolio progress line */
+  .work__ctrl { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+  .work__bar { flex: 1; height: 1px; background: var(--graphite); position: relative; overflow: hidden; }
+  .work__bar span { position: absolute; inset: 0; background: var(--white); transform-origin: left; transform: scaleX(.1); transition: transform .4s var(--ease); }
+  /* one model: stacked, one step at a time */
+  .showcase__pin { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: 88px; padding-bottom: 72px; gap: 8px; align-items: stretch; }
+  .showcase__left { grid-column: auto; text-align: center; justify-items: center; gap: 12px; }
+  .showcase__title { font-size: clamp(34px, 8vw, 56px); }
+  .showcase__word { font-size: 52vw; }
+  .showcase__stage { height: auto; min-height: 0; }
+  .showcase__frames { height: 100%; max-height: 52vh; }
+  .showcase__steps { justify-self: center; max-width: 420px; text-align: center; }
+  .showcase__steps li { display: none; grid-template-columns: 1fr; gap: 6px; padding: 14px 0 0; border-top: 0; }
+  .showcase__steps li.is-active { display: grid; animation: stepIn .7s var(--ease) both; }
+  .showcase__steps span { padding: 0; opacity: .7; }
+  .showcase__counter { left: 0; right: 0; bottom: 30px; text-align: center; }
   .intro__grid { grid-template-columns: 1fr; }
   .intro__media { max-width: 680px; }
   .deliver { grid-template-columns: 1fr 1fr; }
@@ -587,13 +609,7 @@ html:not(.js) .process__line span { transform: none; }
   .deliver { grid-template-columns: 1fr; }
   .deliver li, .deliver li + li { padding: 24px 0 8px; border-left: 0; border-top: 1px solid var(--line); }
   .deliver li:first-child { border-top: 0; }
-  .showcase__pin { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; padding-top: 84px; padding-bottom: 40px; gap: 12px; }
-  .showcase__title { font-size: 38px; }
-  .showcase__stage { height: 40vh; min-height: 240px; }
-  .showcase__steps { justify-self: stretch; max-width: none; }
-  .showcase__steps li { display: none; padding: 12px 0; }
-  .showcase__steps li.is-active { display: grid; }
-  .showcase__counter { display: none; }
+  .showcase__frames { max-height: 44vh; }
   .steps { grid-template-columns: 1fr; row-gap: 40px; }
   .vs { grid-template-columns: 1fr 1fr; }
   .vs__f { grid-column: 1 / -1; padding: 22px 0 8px !important; border-bottom: 0 !important; font-size: 15px; }
@@ -609,6 +625,8 @@ html:not(.js) .process__line span { transform: none; }
   .work__end { width: 78vw; }
   .footer__bottom { flex-direction: column; }
 }
+
+@keyframes stepIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
