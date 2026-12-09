@@ -230,7 +230,7 @@ const CONFIG = {
       .to({}, { duration: 0.2 });
 
     // What-we-do image drift
-    gsap.fromTo('.intro__frame img', { yPercent: -12 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.intro__media', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.intro__media', { y: 60 }, { y: -40, ease: 'none', scrollTrigger: { trigger: '.intro__media', start: 'top bottom', end: 'bottom top', scrub: true } });
 
     // Showcase pin + frame scrub
     ScrollTrigger.create({
@@ -334,14 +334,38 @@ const CONFIG = {
     });
   }
 
-  /* ---------- Services accordion: one row always open (page height stays constant) ---------- */
-  const svcRows = $$('.svc');
-  const openSvc = row => svcRows.forEach(r => r.classList.toggle('is-open', r === row));
-  svcRows.forEach(row => {
-    if (finePointer) row.addEventListener('mouseenter', () => openSvc(row));
-    row.addEventListener('focus', () => openSvc(row));
-    row.addEventListener('click', () => openSvc(row));
-  });
+  /* ---------- Services: sticky showcase driven by scroll (desktop) ---------- */
+  const svcScroll = $('.svc-scroll');
+  const svcSlides = $$('.svc');
+  const svcBtns = $$('.svc-nav button');
+  const svcNo = $('.js-svc-no');
+  const svcBar = $('.svc-bar span');
+  const desktopMQ = window.matchMedia('(min-width: 901px)');
+  let svcIndex = 0;
+  function setSvc(i) {
+    if (i === svcIndex) return;
+    svcIndex = i;
+    svcSlides.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    svcBtns.forEach((b, k) => b.classList.toggle('is-active', k === i));
+    if (svcNo) svcNo.textContent = String(i + 1).padStart(2, '0');
+  }
+  function svcProgress() {
+    if (!svcScroll || !desktopMQ.matches) return;
+    const r = svcScroll.getBoundingClientRect();
+    const span = r.height - window.innerHeight;
+    const p = clamp(-r.top / (span || 1));
+    setSvc(Math.min(svcSlides.length - 1, Math.floor(p * svcSlides.length)));
+    if (svcBar) svcBar.style.transform = `scaleY(${p})`;
+  }
+  if (lenis) lenis.on('scroll', svcProgress);
+  window.addEventListener('scroll', svcProgress, { passive: true });
+  window.addEventListener('resize', svcProgress);
+  svcProgress();
+  svcBtns.forEach((b, i) => b.addEventListener('click', () => {
+    const r = svcScroll.getBoundingClientRect();
+    const span = r.height - window.innerHeight;
+    scrollToTarget(window.scrollY + r.top + span * ((i + 0.5) / svcSlides.length));
+  }));
 
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox');
