@@ -132,7 +132,7 @@ const CONFIG = {
   /* ---------- Nav state + progress + scroll-driven text ---------- */
   const nav = $('#nav');
   const progress = $('.progress span');
-  const words = setupWords($('.js-words'));
+  const words = setupWords($('.js-words')); // null when no word-fill paragraph exists
   const processLine = $('.process__line span');
   let lastY = window.scrollY;
 
@@ -214,10 +214,23 @@ const CONFIG = {
   if (hasGSAP && !reduceMotion) {
     gsap.registerPlugin(ScrollTrigger);
 
-    // Hero parallax out
-    gsap.to('.hero__media', { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__content', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '30% top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__word', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // Hero: pinned — product + giant word first, headline reveals as you scroll
+    document.documentElement.classList.add('has-scene');
+    const heroTl = gsap.timeline({
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + window.innerHeight * 1.4, pin: '.hero__stage', scrub: 0.8, anticipatePin: 1 }
+    });
+    heroTl
+      .fromTo('.hero__intro', { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.2, ease: 'none', immediateRender: false }, 0)
+      .to('.hero__word', { yPercent: -35, opacity: 0, duration: 0.55, ease: 'power1.in' }, 0)
+      .to('.hero__media', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+      .to('.hero__dim', { opacity: 1, duration: 0.5, ease: 'none' }, 0.2)
+      .fromTo('.hero__eyebrow', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.38)
+      .fromTo('.hero__title .line-mask > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.07, duration: 0.32, ease: 'power3.out' }, 0.42)
+      .fromTo(['.hero__sub', '.hero__ctas'], { opacity: 0, y: 26 }, { opacity: 1, y: 0, stagger: 0.06, duration: 0.24, ease: 'power2.out' }, 0.66)
+      .to({}, { duration: 0.2 });
+
+    // What-we-do image drift
+    gsap.fromTo('.intro__frame img', { yPercent: -12 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.intro__media', start: 'top bottom', end: 'bottom top', scrub: true } });
 
     // Showcase pin + frame scrub
     ScrollTrigger.create({
@@ -321,26 +334,14 @@ const CONFIG = {
     });
   }
 
-  /* ---------- Services floating preview ---------- */
-  const float = $('.svc-float');
-  if (float && finePointer && !reduceMotion) {
-    const img = $('img', float);
-    let fx = 0, fy = 0, tx = 0, ty = 0, active = false;
-    $$('.svc').forEach(row => {
-      row.addEventListener('mouseenter', () => { img.src = row.dataset.img; float.classList.add('is-on'); active = true; });
-      row.addEventListener('mouseleave', () => { float.classList.remove('is-on'); active = false; });
-    });
-    window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
-    (function loop() {
-      fx += (tx - fx) * 0.12; fy += (ty - fy) * 0.12;
-      if (active || float.classList.contains('is-on')) {
-        const rot = clamp((tx - fx) * 0.05, -8, 8);
-        float.style.translate = `${fx + 28}px ${fy - 160}px`;
-        float.style.rotate = `${rot}deg`;
-      }
-      requestAnimationFrame(loop);
-    })();
-  } else float?.remove();
+  /* ---------- Services accordion: one row always open (page height stays constant) ---------- */
+  const svcRows = $$('.svc');
+  const openSvc = row => svcRows.forEach(r => r.classList.toggle('is-open', r === row));
+  svcRows.forEach(row => {
+    if (finePointer) row.addEventListener('mouseenter', () => openSvc(row));
+    row.addEventListener('focus', () => openSvc(row));
+    row.addEventListener('click', () => openSvc(row));
+  });
 
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox');

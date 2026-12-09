@@ -34,7 +34,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/headphones-pedestal-dark.webp" imagesrcset="assets/img/headphones-pedestal-dark-sm.webp 900w, assets/img/headphones-pedestal-dark.webp 1800w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/style.css">
   <script>document.documentElement.classList.add('js');</script>
@@ -132,72 +132,81 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="hero__media" data-parallax-mouse="18">
-        <img src="assets/img/headphones-pedestal-dark.webp"
-             srcset="assets/img/headphones-pedestal-dark-sm.webp 900w, assets/img/headphones-pedestal-dark.webp 1800w"
-             sizes="100vw" width="1800" height="1286"
-             alt="Photorealistic 3D render of silver over-ear headphones on a dark pedestal"
-             fetchpriority="high">
-      </div>
-      <div class="hero__word" aria-hidden="true" data-parallax-mouse="-30"><span>Aerofeb</span></div>
-      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__stage">
+        <div class="hero__media" data-parallax-mouse="14">
+          <img src="assets/img/headphones-pedestal-dark.webp"
+               srcset="assets/img/headphones-pedestal-dark-sm.webp 900w, assets/img/headphones-pedestal-dark.webp 1800w"
+               sizes="100vw" width="1800" height="1286"
+               alt="Photorealistic 3D render of silver over-ear headphones on a dark pedestal"
+               fetchpriority="high">
+        </div>
+        <div class="hero__word" aria-hidden="true"><span data-parallax-mouse="-24">AEROFEB</span></div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__dim" aria-hidden="true"></div>
 
-      <div class="hero__meta hero__meta--left">
-        <span>( 3D Visualization Studio )</span>
-        <span>Product · Industrial · Lifestyle</span>
-      </div>
-      <div class="hero__meta hero__meta--right">
-        <span class="status"><i></i> Taking new projects</span>
-        <span>Worldwide · Remote</span>
-      </div>
+        <div class="hero__meta hero__meta--left">
+          <span>( 3D Visualization Studio )</span>
+          <span>Product · Industrial · Lifestyle</span>
+        </div>
+        <div class="hero__meta hero__meta--right">
+          <span class="status"><i></i> Taking new projects</span>
+          <span>Worldwide · Remote</span>
+        </div>
 
-      <div class="hero__content">
-        <p class="eyebrow hero__eyebrow"><span class="line-mask"><span>3D Product Rendering Studio</span></span></p>
-        <h1 id="hero-title" class="hero__title">
-          <span class="line-mask"><span>3D product renders</span></span>
-          <span class="line-mask"><span>that <em>sell</em> before</span></span>
-          <span class="line-mask"><span>it's even built.</span></span>
-        </h1>
-        <div class="hero__bottom">
-          <p class="hero__sub fade-up">Photorealistic 3D modeling, rendering and animation for brands, e‑commerce and manufacturers. No photoshoot. No prototype. Just images that convert.</p>
-          <div class="hero__ctas fade-up">
-            <a class="btn btn--light" href="#contact" data-magnetic>Get a free quote <span aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" href="#work" data-magnetic>View our work</a>
+        <div class="hero__intro" aria-hidden="true">
+          <span>3D Product Rendering Studio</span>
+          <span class="hero__cue"><i></i>Scroll to explore</span>
+          <span>Model · Render · Animate</span>
+        </div>
+
+        <div class="hero__content">
+          <p class="eyebrow hero__eyebrow">3D Product Rendering Studio</p>
+          <h1 id="hero-title" class="hero__title">
+            <span class="line-mask"><span>3D product renders</span></span>
+            <span class="line-mask"><span>that sell before</span></span>
+            <span class="line-mask"><span class="muted">it's even built.</span></span>
+          </h1>
+          <div class="hero__bottom">
+            <p class="hero__sub">Photorealistic 3D modeling, rendering and animation for brands, e‑commerce and manufacturers. No photoshoot. No prototype. Just images that convert.</p>
+            <div class="hero__ctas">
+              <a class="btn btn--light" href="#contact" data-magnetic>Get a free quote <span aria-hidden="true">→</span></a>
+              <a class="btn btn--ghost" href="#work" data-magnetic>View our work</a>
+            </div>
           </div>
         </div>
       </div>
-
-      <a class="hero__scroll" href="#about" aria-label="Scroll to about">
-        <span>Scroll</span><i></i>
-      </a>
     </section>
 
-    <!-- MARQUEE -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Product Rendering</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-        <span>3D Modeling</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-        <span>Product Animation</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-        <span>CAD Visualization</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-        <span>Packaging Mockups</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-        <span>Lifestyle Scenes</span><img src="assets/img/logo-white.png" alt="" width="24" height="21">
-      </div>
-    </div>
-
-    <!-- ABOUT / STATEMENT -->
-    <section class="statement section" id="about" aria-labelledby="about-title">
+    <!-- WHAT WE DO -->
+    <section class="intro section" id="about" aria-labelledby="about-title">
       <div class="container">
         <div class="label-row reveal">
-          <span class="label">( 01 ) About</span>
+          <span class="label">( 01 ) What we do</span>
           <span class="label">AEROFEB Studio</span>
         </div>
-        <h2 id="about-title" class="visually-hidden">About AEROFEB, a 3D product visualization studio</h2>
-        <p class="statement__text js-words">We turn CAD files, sketches and raw ideas into images so real your customers can almost touch them. Studio-grade 3D renders and animations for e‑commerce listings, ad campaigns, crowdfunding launches and manufacturing — built once, reused everywhere.</p>
-        <div class="statement__facts">
-          <div class="fact reveal"><strong>4K–8K</strong><span>Print &amp; web ready output</span></div>
-          <div class="fact reveal"><strong>360°</strong><span>Any angle from one model</span></div>
-          <div class="fact reveal"><strong>NDA</strong><span>Unreleased products stay private</span></div>
+        <div class="intro__grid">
+          <div class="intro__copy">
+            <h2 id="about-title" class="intro__title reveal">We build your product in 3D <span class="muted">— then make it look its absolute best.</span></h2>
+            <p class="intro__text reveal">From a CAD file, a sketch or a handful of photos, we create an accurate 3D model and turn it into studio renders, lifestyle scenes and animations. One model powers your whole launch — product pages, ads, packaging, pitch decks and social.</p>
+            <div class="intro__facts reveal">
+              <div><strong>4K–8K</strong><span>Print &amp; web ready</span></div>
+              <div><strong>360°</strong><span>Any angle, any time</span></div>
+              <div><strong>NDA</strong><span>Your product stays private</span></div>
+            </div>
+          </div>
+          <figure class="intro__media reveal">
+            <div class="intro__frame">
+              <img src="assets/img/dollar-sculpture-render-sm.webp" srcset="assets/img/dollar-sculpture-render-sm.webp 900w, assets/img/dollar-sculpture-render.webp 1024w" sizes="(max-width: 900px) 100vw, 40vw" width="900" height="1350" alt="Dark 3D render of a sculpted dollar sign with a hanging gem" loading="lazy">
+            </div>
+            <figcaption><span>Fig. 01</span>Concept sculpture — modeled, textured and lit entirely in 3D.</figcaption>
+          </figure>
         </div>
+        <ul class="deliver">
+          <li class="reveal"><span class="deliver__no">01</span><h3>Studio renders</h3><p>Clean packshots on white or branded backdrops for every marketplace.</p></li>
+          <li class="reveal"><span class="deliver__no">02</span><h3>Lifestyle scenes</h3><p>Your product placed in styled sets, interiors and outdoor settings.</p></li>
+          <li class="reveal"><span class="deliver__no">03</span><h3>Animations</h3><p>360° spins, exploded views and feature explainers for ads and social.</p></li>
+          <li class="reveal"><span class="deliver__no">04</span><h3>3D &amp; AR models</h3><p>Optimized GLB / USDZ files for web viewers and augmented reality.</p></li>
+        </ul>
       </div>
     </section>
 
@@ -207,7 +216,7 @@
         <div class="showcase__word" aria-hidden="true">360°</div>
         <div class="showcase__left">
           <span class="label">( 02 ) One model</span>
-          <h2 id="showcase-title" class="showcase__title">One model.<br><em>Every angle.</em></h2>
+          <h2 id="showcase-title" class="showcase__title">One model.<br><span class="muted">Every angle.</span></h2>
           <p class="showcase__lead">Model the product once and render it from any angle, in any color, label or setting — without booking a single photoshoot.</p>
         </div>
 
@@ -238,49 +247,60 @@
       <div class="container">
         <div class="section-head">
           <span class="label reveal">( 03 ) Services</span>
-          <h2 id="services-title" class="title reveal">Everything your product<br>needs to <em>look its best.</em></h2>
+          <h2 id="services-title" class="title reveal">Everything your product<br>needs to <span class="muted">look its best.</span></h2>
         </div>
 
         <ul class="svc-list">
-          <li class="svc reveal" data-img="assets/img/perfume-bottle-render-sm.webp">
-            <span class="svc__no">01</span>
-            <h3 class="svc__name">3D Product Rendering</h3>
-            <p class="svc__desc">Photoreal studio shots on white, color or custom backdrops — perfect for listings, websites and catalogs.</p>
-            <img class="svc__thumb" src="assets/img/perfume-bottle-render-sm.webp" alt="3D render of a perfume bottle" width="900" height="699" loading="lazy">
+          <li class="svc reveal is-open" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">01</span>
+              <h3 class="svc__name">3D Product Rendering</h3>
+              <p class="svc__desc">Photoreal studio shots on white, color or custom backdrops — perfect for listings, websites and catalogs.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/perfume-bottle-render-sm.webp" alt="3D render of a perfume bottle" width="900" height="699" loading="lazy"></div></div>
           </li>
-          <li class="svc reveal" data-img="assets/img/headphones-angle-sm.webp">
-            <span class="svc__no">02</span>
-            <h3 class="svc__name">3D Product Modeling</h3>
-            <p class="svc__desc">Precise, clean models from CAD, sketches or reference photos — ready for rendering, web 3D and AR.</p>
-            <img class="svc__thumb" src="assets/img/headphones-angle-sm.webp" alt="3D model of over-ear headphones" width="900" height="900" loading="lazy">
+          <li class="svc reveal" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">02</span>
+              <h3 class="svc__name">3D Product Modeling</h3>
+              <p class="svc__desc">Precise, clean models from CAD, sketches or reference photos — ready for rendering, web 3D and AR.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/headphones-angle-sm.webp" alt="3D model of over-ear headphones" width="900" height="900" loading="lazy"></div></div>
           </li>
-          <li class="svc reveal" data-img="assets/img/gearbox-shaft-dark-sm.webp">
-            <span class="svc__no">03</span>
-            <h3 class="svc__name">3D Product Animation</h3>
-            <p class="svc__desc">360° spins, exploded views and feature explainers that show how your product works in seconds.</p>
-            <img class="svc__thumb" src="assets/img/gearbox-shaft-dark-sm.webp" alt="3D render of a gearbox shaft assembly" width="900" height="600" loading="lazy">
+          <li class="svc reveal" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">03</span>
+              <h3 class="svc__name">3D Product Animation</h3>
+              <p class="svc__desc">360° spins, exploded views and feature explainers that show how your product works in seconds.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/gearbox-shaft-dark-sm.webp" alt="3D render of a gearbox shaft assembly" width="900" height="600" loading="lazy"></div></div>
           </li>
-          <li class="svc reveal" data-img="assets/img/injection-mold-render-sm.webp">
-            <span class="svc__no">04</span>
-            <h3 class="svc__name">CAD &amp; Industrial Visualization</h3>
-            <p class="svc__desc">Molds, machinery and mechanical parts rendered clearly for pitches, manuals and technical sales.</p>
-            <img class="svc__thumb" src="assets/img/injection-mold-render-sm.webp" alt="3D render of an injection mold with product" width="900" height="600" loading="lazy">
+          <li class="svc reveal" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">04</span>
+              <h3 class="svc__name">CAD &amp; Industrial Visualization</h3>
+              <p class="svc__desc">Molds, machinery and mechanical parts rendered clearly for pitches, manuals and technical sales.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/injection-mold-render-sm.webp" alt="3D render of an injection mold with product" width="900" height="600" loading="lazy"></div></div>
           </li>
-          <li class="svc reveal" data-img="assets/img/cosmetic-jar-render-sm.webp">
-            <span class="svc__no">05</span>
-            <h3 class="svc__name">Packaging &amp; Label Mockups</h3>
-            <p class="svc__desc">Bottles, jars, tubes and boxes with your real artwork — test designs before anything gets printed.</p>
-            <img class="svc__thumb" src="assets/img/cosmetic-jar-render-sm.webp" alt="3D packaging mockup of a cosmetic jar" width="900" height="563" loading="lazy">
+          <li class="svc reveal" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">05</span>
+              <h3 class="svc__name">Packaging &amp; Label Mockups</h3>
+              <p class="svc__desc">Bottles, jars, tubes and boxes with your real artwork — test designs before anything gets printed.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/cosmetic-jar-render-sm.webp" alt="3D packaging mockup of a cosmetic jar" width="900" height="563" loading="lazy"></div></div>
           </li>
-          <li class="svc reveal" data-img="assets/img/cosmetic-tube-pillar-scene-sm.webp">
-            <span class="svc__no">06</span>
-            <h3 class="svc__name">Lifestyle &amp; Environment Scenes</h3>
-            <p class="svc__desc">Products placed in styled sets, interiors and outdoor scenes — the mood of a photoshoot, without the cost.</p>
-            <img class="svc__thumb" src="assets/img/cosmetic-tube-pillar-scene-sm.webp" alt="Lifestyle 3D scene of a cosmetic tube on a pillar" width="900" height="1441" loading="lazy">
+          <li class="svc reveal" tabindex="0">
+            <div class="svc__row">
+              <span class="svc__no">06</span>
+              <h3 class="svc__name">Lifestyle &amp; Environment Scenes</h3>
+              <p class="svc__desc">Products placed in styled sets, interiors and outdoor scenes — the mood of a photoshoot, without the cost.</p>
+            </div>
+            <div class="svc__media"><div class="svc__clip"><img src="assets/img/cosmetic-tube-pillar-scene-sm.webp" alt="Lifestyle 3D scene of a cosmetic tube on a pillar" width="900" height="1441" loading="lazy"></div></div>
           </li>
         </ul>
       </div>
-      <div class="svc-float" aria-hidden="true"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
     </section>
 
     <!-- WORK (horizontal) -->
@@ -289,7 +309,7 @@
         <div class="work__word" aria-hidden="true">Selected Work</div>
         <div class="work__head container">
           <span class="label reveal">( 04 ) Portfolio</span>
-          <h2 id="work-title" class="title reveal">Where vision<br>meets <em>render.</em></h2>
+          <h2 id="work-title" class="title reveal">Where vision<br>meets <span class="muted">render.</span></h2>
           <p class="work__hint reveal">Tap any render to view it full size.</p>
         </div>
         <div class="work__track">
@@ -324,7 +344,7 @@
             <img src="assets/img/headphones-back-sm.webp" width="900" height="900" alt="3D render of the headphones, rear view" loading="lazy"></button>
             <figcaption><span>Consumer Electronics</span>Rear View</figcaption></figure>
           <div class="work__end">
-            <p>Your product<br><em>could be next.</em></p>
+            <p>Your product<br><span class="muted">could be next.</span></p>
             <a class="btn btn--light" href="#contact" data-magnetic>Start a project →</a>
           </div>
         </div>
@@ -336,7 +356,7 @@
       <div class="container why__grid">
         <div>
           <span class="label reveal">( 05 ) Why 3D</span>
-          <h2 id="why-title" class="title reveal">Why brands are<br>switching from<br><em>photoshoots to 3D.</em></h2>
+          <h2 id="why-title" class="title reveal">Why brands are<br>switching from<br><span class="muted">photoshoots to 3D.</span></h2>
           <p class="why__lead reveal">A render isn't just a picture — it's a reusable digital twin of your product. Every new color, angle or campaign costs a fraction of a reshoot.</p>
           <a class="btn btn--dark reveal" href="#contact" data-magnetic>Compare for your product →</a>
         </div>
@@ -359,7 +379,7 @@
       <div class="container">
         <div class="section-head">
           <span class="label reveal">( 06 ) Process</span>
-          <h2 id="process-title" class="title reveal">From idea to image<br>in <em>four steps.</em></h2>
+          <h2 id="process-title" class="title reveal">From idea to image<br>in <span class="muted">four steps.</span></h2>
         </div>
         <div class="process__line" aria-hidden="true"><span></span></div>
         <ol class="steps">
@@ -397,7 +417,7 @@
       <div class="container faq__grid">
         <div>
           <span class="label reveal">( 08 ) FAQ</span>
-          <h2 id="faq-title" class="title reveal">Questions,<br><em>answered.</em></h2>
+          <h2 id="faq-title" class="title reveal">Questions,<br><span class="muted">answered.</span></h2>
           <p class="faq__note reveal">Still unsure? <a href="#contact">Send us a message</a> — we reply quickly.</p>
         </div>
         <div class="faq__list">
@@ -417,7 +437,7 @@
       <div class="container contact__grid">
         <div>
           <span class="label reveal">( 09 ) Contact</span>
-          <h2 id="contact-title" class="contact__title reveal">Let's render<br><em>your product.</em></h2>
+          <h2 id="contact-title" class="contact__title reveal">Let's render<br><span class="muted">your product.</span></h2>
           <p class="contact__lead reveal">Tell us about your project and get a free, no‑obligation quote with a fixed price and timeline.</p>
           <ul class="contact__links reveal">
             <li><span>Email</span><a class="js-email" href="mailto:hello@aerofeb.com">hello@aerofeb.com</a></li>
