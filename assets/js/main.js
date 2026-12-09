@@ -1,0 +1,417 @@
+/* =========================================================
+   AEROFEB — interactions
+   Works without GSAP/Lenis (graceful fallback).
+   ========================================================= */
+
+/* ----- EDIT THESE: contact details ----- */
+const CONFIG = {
+  email: 'hello@aerofeb.com',          // TODO: real email
+  whatsapp: '',                        // TODO: number with country code, digits only, e.g. '923001234567'
+  formEndpoint: '',                    // optional: e.g. Formspree URL 'https://formspree.io/f/xxxx' — if empty the form opens the visitor's email app
+  social: {
+    instagram: '',                     // TODO: full profile URLs
+    behance: '',
+    linkedin: ''
+  }
+};
+
+(() => {
+  'use strict';
+
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasGSAP = !!(window.gsap && window.ScrollTrigger);
+  const body = document.body;
+
+  /* ---------- Config into DOM ---------- */
+  $$('.js-year').forEach(el => (el.textContent = new Date().getFullYear()));
+  $$('.js-email').forEach(a => { a.href = 'mailto:' + CONFIG.email; a.textContent = CONFIG.email; });
+  $$('.js-whatsapp').forEach(a => {
+    if (CONFIG.whatsapp) a.href = 'https://wa.me/' + CONFIG.whatsapp.replace(/\D/g, '');
+    else a.closest('li')?.remove();
+  });
+  $$('.js-social').forEach(a => {
+    const url = CONFIG.social[a.dataset.key];
+    if (url) a.href = url; else a.remove();
+  });
+  if (!$('.footer__social a')) $('.footer__social')?.remove();
+
+  /* ---------- Smooth scroll (Lenis) ---------- */
+  let lenis = null;
+  if (window.Lenis && !reduceMotion) {
+    lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    if (hasGSAP) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(time => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+  }
+  const scrollToTarget = (target) => {
+    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+    else (typeof target === 'number' ? window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' }) : target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
+  };
+  $$('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id.length < 2) return;
+      const el = $(id);
+      if (!el) return;
+      e.preventDefault();
+      closeMenu();
+      scrollToTarget(id === '#top' ? 0 : el);
+      history.replaceState(null, '', id === '#top' ? location.pathname : id);
+    });
+  });
+
+  /* ---------- Loader ---------- */
+  const loader = $('.loader');
+  const countEl = $('.js-count');
+  const barEl = $('.loader__bar span');
+  let loadDone = false;
+  const finishLoading = () => {
+    if (body.classList.contains('is-ready')) return;
+    loader?.classList.add('is-done');
+    body.classList.remove('is-loading');
+    body.classList.add('is-ready');
+    lenis?.start();
+    if (hasGSAP) setTimeout(() => ScrollTrigger.refresh(), 200);
+  };
+  if (loader && !reduceMotion) {
+    body.classList.add('is-loading');
+    lenis?.stop();
+    window.addEventListener('load', () => (loadDone = true));
+    const start = performance.now();
+    const minTime = 1400, maxTime = 4500;
+    const tick = (now) => {
+      const t = now - start;
+      // progress eases to 90% while waiting, then 100% when loaded
+      const target = loadDone && t > minTime ? 1 : Math.min(.9, t / (minTime * 1.2));
+      const cur = parseFloat(barEl.dataset.p || 0);
+      const next = cur + (target - cur) * 0.12;
+      barEl.dataset.p = next;
+      barEl.style.transform = `scaleX(${next})`;
+      countEl.textContent = Math.round(next * 100);
+      if ((next > .995 && loadDone) || t > maxTime) {
+        countEl.textContent = '100'; barEl.style.transform = 'scaleX(1)';
+        setTimeout(finishLoading, 180);
+      } else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } else {
+    loader?.remove();
+    finishLoading();
+  }
+
+  /* ---------- Mobile menu ---------- */
+  const toggle = $('.nav__toggle');
+  const menu = $('#menu');
+  function openMenu() {
+    menu.hidden = false;
+    void menu.offsetWidth; // reflow so the transition runs
+    menu.classList.add('is-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close menu');
+    lenis?.stop(); body.style.overflow = 'hidden';
+  }
+  function closeMenu() {
+    if (!menu || menu.hidden) return;
+    menu.classList.remove('is-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open menu');
+    lenis?.start(); body.style.overflow = '';
+    setTimeout(() => { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 800);
+  }
+  toggle?.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+
+  /* ---------- Nav state + progress + scroll-driven text ---------- */
+  const nav = $('#nav');
+  const progress = $('.progress span');
+  const words = setupWords($('.js-words'));
+  const processLine = $('.process__line span');
+  let lastY = window.scrollY;
+
+  function setupWords(el) {
+    if (!el) return null;
+    const parts = el.textContent.trim().split(/\s+/);
+    el.innerHTML = parts.map(w => `<span class="w">${w}</span>`).join(' ');
+    return { el, spans: $$('.w', el) };
+  }
+
+  function onScroll() {
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    const max = document.documentElement.scrollHeight - vh;
+    if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+
+    nav.classList.toggle('is-scrolled', y > 40);
+    const menuOpen = menu && !menu.hidden;
+    if (!menuOpen) nav.classList.toggle('is-hidden', y > vh * 0.9 && y > lastY + 2);
+    if (y < lastY - 2) nav.classList.remove('is-hidden');
+    lastY = y;
+
+    if (words) {
+      const r = words.el.getBoundingClientRect();
+      const p = reduceMotion ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.25));
+      const lit = Math.round(p * words.spans.length);
+      words.spans.forEach((s, i) => s.classList.toggle('is-on', i < lit));
+    }
+    if (processLine) {
+      const r = processLine.parentElement.getBoundingClientRect();
+      const p = reduceMotion ? 1 : clamp((vh * 0.9 - r.top) / (vh * 0.55));
+      processLine.style.transform = `scaleX(${p})`;
+    }
+  }
+  if (lenis) lenis.on('scroll', onScroll);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  /* active nav link */
+  const navLinks = $$('.nav__links a');
+  const sectIO = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + en.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  ['work', 'services', 'process', 'faq'].forEach(id => { const s = document.getElementById(id); if (s) sectIO.observe(s); });
+
+  /* ---------- Reveal on view ---------- */
+  const revealIO = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target;
+      const sibs = Array.from(el.parentElement.children).filter(c => c.classList.contains('reveal'));
+      const idx = Math.max(0, sibs.indexOf(el));
+      el.style.transitionDelay = Math.min(idx * 70, 420) + 'ms';
+      el.classList.add('is-in');
+      revealIO.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  $$('.reveal').forEach(el => (reduceMotion ? el.classList.add('is-in') : revealIO.observe(el)));
+
+  /* ---------- 360 showcase ---------- */
+  const frames = $$('.showcase__frames img');
+  const steps = $$('.showcase__steps li');
+  const frameNo = $('.js-frame');
+  let currentFrame = 0;
+  function setFrame(i) {
+    if (i === currentFrame) return;
+    currentFrame = i;
+    frames.forEach((f, k) => f.classList.toggle('is-active', k === i));
+    steps.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    if (frameNo) frameNo.textContent = String(i + 1).padStart(2, '0');
+  }
+  // preload all frames so swaps are instant
+  frames.forEach(f => { f.loading = 'eager'; });
+
+  /* ---------- GSAP scroll scenes ---------- */
+  if (hasGSAP && !reduceMotion) {
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Hero parallax out
+    gsap.to('.hero__media', { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero__content', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '30% top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero__word', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+    // Showcase pin + frame scrub
+    ScrollTrigger.create({
+      trigger: '.showcase',
+      start: 'top top',
+      end: () => '+=' + window.innerHeight * 2.4,
+      pin: '.showcase__pin',
+      pinSpacing: true,
+      scrub: true,
+      anticipatePin: 1,
+      onUpdate: self => setFrame(Math.min(frames.length - 1, Math.floor(self.progress * frames.length * 0.999)))
+    });
+    gsap.fromTo('.showcase__frames', { rotate: -4, scale: .92 }, { rotate: 3, scale: 1.04, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, scrub: true } });
+    gsap.fromTo('.showcase__word', { xPercent: 12 }, { xPercent: -12, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: () => '+=' + window.innerHeight * 3.4, scrub: true } });
+
+    // Work: horizontal scroll on desktop
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 901px)', () => {
+      const track = $('.work__track');
+      const pin = $('.work__pin');
+      track.style.overflow = 'visible';
+      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
+      });
+      const wordTween = gsap.to('.work__word', { xPercent: -30, ease: 'none', scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), scrub: true } });
+      return () => { track.style.overflow = ''; gsap.set(track, { clearProps: 'transform' }); tween.kill(); wordTween.kill(); };
+    });
+
+    // Section titles subtle skew/parallax
+    $$('.contact__word').forEach(el => gsap.fromTo(el, { xPercent: -42 }, { xPercent: -58, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } }));
+    gsap.fromTo('.footer__huge', { yPercent: 40 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+    // Refresh after images/fonts settle
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  } else if (frames.length) {
+    // Fallback: auto-rotate frames when visible
+    let timer = null;
+    const io = new IntersectionObserver(([en]) => {
+      clearInterval(timer);
+      if (en.isIntersecting && !reduceMotion) timer = setInterval(() => setFrame((currentFrame + 1) % frames.length), 1800);
+    });
+    io.observe($('.showcase'));
+  }
+
+  /* ---------- Work cards: colour when centred (touch) ---------- */
+  if (!finePointer) {
+    const track = $('.work__track');
+    const cardIO = new IntersectionObserver(entries => {
+      entries.forEach(en => en.target.classList.toggle('is-center', en.intersectionRatio > 0.7));
+    }, { root: track, threshold: [0, 0.7, 1] });
+    $$('.card').forEach(c => cardIO.observe(c));
+  }
+
+  /* ---------- Hero mouse parallax ---------- */
+  if (finePointer && !reduceMotion) {
+    const layers = $$('[data-parallax-mouse]');
+    let mx = 0, my = 0, cx = 0, cy = 0;
+    window.addEventListener('mousemove', e => { mx = e.clientX / window.innerWidth - .5; my = e.clientY / window.innerHeight - .5; }, { passive: true });
+    (function loop() {
+      cx += (mx - cx) * 0.06; cy += (my - cy) * 0.06;
+      if (window.scrollY < window.innerHeight) {
+        layers.forEach(l => { const d = +l.dataset.parallaxMouse; l.style.translate = `${cx * d}px ${cy * d}px`; });
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ---------- Custom cursor ---------- */
+  const cursor = $('.cursor');
+  if (cursor && finePointer && !reduceMotion) {
+    let x = -100, y = -100, tx = -100, ty = -100;
+    window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; cursor.classList.add('is-visible'); }, { passive: true });
+    document.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));
+    (function loop() {
+      x += (tx - x) * 0.2; y += (ty - y) * 0.2;
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      requestAnimationFrame(loop);
+    })();
+    document.addEventListener('mouseover', e => {
+      const view = e.target.closest('.card__btn');
+      const link = e.target.closest('a, button, summary, input, textarea, select, label');
+      cursor.classList.toggle('is-view', !!view);
+      cursor.classList.toggle('is-link', !view && !!link);
+    });
+  } else cursor?.remove();
+
+  /* ---------- Magnetic buttons ---------- */
+  if (finePointer && !reduceMotion) {
+    $$('[data-magnetic]').forEach(btn => {
+      btn.addEventListener('mousemove', e => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - r.left - r.width / 2) * 0.22;
+        const dy = (e.clientY - r.top - r.height / 2) * 0.32;
+        btn.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      btn.addEventListener('mouseleave', () => (btn.style.transform = ''));
+    });
+  }
+
+  /* ---------- Services floating preview ---------- */
+  const float = $('.svc-float');
+  if (float && finePointer && !reduceMotion) {
+    const img = $('img', float);
+    let fx = 0, fy = 0, tx = 0, ty = 0, active = false;
+    $$('.svc').forEach(row => {
+      row.addEventListener('mouseenter', () => { img.src = row.dataset.img; float.classList.add('is-on'); active = true; });
+      row.addEventListener('mouseleave', () => { float.classList.remove('is-on'); active = false; });
+    });
+    window.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function loop() {
+      fx += (tx - fx) * 0.12; fy += (ty - fy) * 0.12;
+      if (active || float.classList.contains('is-on')) {
+        const rot = clamp((tx - fx) * 0.05, -8, 8);
+        float.style.translate = `${fx + 28}px ${fy - 160}px`;
+        float.style.rotate = `${rot}deg`;
+      }
+      requestAnimationFrame(loop);
+    })();
+  } else float?.remove();
+
+  /* ---------- Lightbox ---------- */
+  const lb = $('#lightbox');
+  const lbImg = $('img', lb);
+  const lbCap = $('.lightbox__cap', lb);
+  let lastFocus = null;
+  function openLB(btn) {
+    lastFocus = btn;
+    const thumb = $('img', btn);
+    lbImg.src = btn.dataset.full;
+    lbImg.alt = thumb.alt;
+    lbCap.textContent = btn.closest('figure').querySelector('figcaption')?.childNodes[1]?.textContent.trim() || thumb.alt;
+    lb.hidden = false;
+    void lb.offsetWidth;
+    lb.classList.add('is-open');
+    lenis?.stop(); body.style.overflow = 'hidden';
+    $('.lightbox__close', lb).focus();
+  }
+  function closeLB() {
+    if (lb.hidden) return;
+    lb.classList.remove('is-open');
+    lenis?.start(); body.style.overflow = '';
+    setTimeout(() => { lb.hidden = true; lbImg.removeAttribute('src'); }, 350);
+    lastFocus?.focus({ preventScroll: true });
+  }
+  $$('.card__btn').forEach(b => b.addEventListener('click', () => openLB(b)));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lightbox__close')) closeLB(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeLB(); closeMenu(); }
+    if (e.key === 'Tab' && !lb.hidden) { e.preventDefault(); $('.lightbox__close', lb).focus(); }
+  });
+
+  /* ---------- FAQ: one open at a time ---------- */
+  const faqs = $$('.faq__list details');
+  faqs.forEach(d => d.addEventListener('toggle', () => {
+    if (d.open) faqs.forEach(o => { if (o !== d) o.open = false; });
+    if (hasGSAP) ScrollTrigger.refresh();
+  }));
+
+  /* ---------- Quote form ---------- */
+  const form = $('#quote-form');
+  const status = $('.form__status', form);
+  form?.addEventListener('submit', async e => {
+    e.preventDefault();
+    let ok = true;
+    $$('input, textarea, select', form).forEach(f => {
+      const valid = f.checkValidity() && f.value.trim() !== '';
+      f.closest('.field').classList.toggle('is-error', !valid);
+      if (!valid) ok = false;
+    });
+    if (!ok) { status.textContent = 'Please fill in all fields with a valid email.'; return; }
+
+    const data = Object.fromEntries(new FormData(form));
+    const btn = $('button[type="submit"]', form);
+
+    if (CONFIG.formEndpoint) {
+      btn.disabled = true; status.textContent = 'Sending…';
+      try {
+        const res = await fetch(CONFIG.formEndpoint, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(res.status);
+        form.reset(); status.textContent = 'Thank you! We\'ll get back to you shortly.';
+      } catch {
+        status.textContent = 'Something went wrong. Please email us directly at ' + CONFIG.email;
+      } finally { btn.disabled = false; }
+      return;
+    }
+
+    const subject = `Quote request — ${data.service}`;
+    const bodyText = `Name: ${data.name}\nEmail: ${data.email}\nService: ${data.service}\n\n${data.message}`;
+    window.location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+    status.textContent = 'Opening your email app… If nothing happens, write to ' + CONFIG.email;
+  });
+  $$('input, textarea, select', form).forEach(f => f.addEventListener('input', () => f.closest('.field').classList.remove('is-error')));
+})();
