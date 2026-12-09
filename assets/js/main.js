@@ -268,6 +268,8 @@ const CONFIG = {
 
     // Refresh after images/fonts settle
     window.addEventListener('load', () => ScrollTrigger.refresh());
+    let refreshT;
+    $$('.work__track img').forEach(img => img.addEventListener('load', () => { clearTimeout(refreshT); refreshT = setTimeout(() => ScrollTrigger.refresh(), 200); }));
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else if (frames.length) {
     // Fallback: auto-rotate frames when visible

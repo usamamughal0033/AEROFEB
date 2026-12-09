@@ -385,14 +385,15 @@ html:not(.has-scene) .hero__word { opacity: .45; }
 .card__btn { display: block; overflow: hidden; border-radius: 4px; background: var(--char); cursor: none; }
 @media (hover: none), (pointer: coarse) { .card__btn { cursor: pointer; } }
 .card__btn img {
-  width: auto; height: auto; max-height: var(--cardH); max-width: min(86vw, 900px);
+  /* fixed height + width from the img's width/height attributes = known size before the lazy image loads */
+  height: var(--cardH); width: auto; max-width: min(86vw, 900px); object-fit: contain;
   filter: grayscale(1) contrast(1.04); transform: scale(1.04);
   transition: filter .9s var(--ease), transform 1.2s var(--ease);
 }
 .card:hover .card__btn img, .card.is-center .card__btn img { filter: grayscale(0); transform: scale(1); }
 .card figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; font-size: 15px; font-weight: 500; width: 0; min-width: 100%; }
 .card figcaption span { order: 2; color: var(--gray); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 400; padding-top: 3px; text-align: right; }
-.work__end { flex: 0 0 auto; width: clamp(260px, 30vw, 440px); height: var(--cardH); display: grid; align-content: center; gap: 28px; padding: 0 8px; margin-bottom: 38px; }
+.work__end { flex: 0 0 auto; width: clamp(260px, 30vw, 440px); height: var(--cardH); display: grid; align-content: center; gap: 28px; padding: 0 8px; margin-bottom: 38px; margin-right: var(--pad); }
 .work__end p { font-size: clamp(30px, 3.4vw, 52px); line-height: 1.05; letter-spacing: -.03em; font-weight: 500; }
 
 @media (min-width: 901px) {
