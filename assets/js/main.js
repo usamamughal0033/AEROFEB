@@ -69,6 +69,35 @@ const CONFIG = {
     });
   });
 
+  /* ---------- Hero animation (client CAD video) ----------
+     One file per visitor: the 4K master only on large high-density screens with a fast connection,
+     otherwise the Full HD encode. Plays once, muted, and holds the assembled frame. */
+  const heroVideo = $('.hero__video');
+  const startHeroVideo = () => {
+    const v = heroVideo;
+    if (!v || v.dataset.started) return;
+    v.dataset.started = '1';
+    if (reduceMotion) { v.poster = v.dataset.posterEnd; return; }
+    const conn = navigator.connection || {};
+    const devW = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1);
+    const fast = !conn.saveData && (conn.downlink === undefined ? true : conn.downlink >= 15);
+    const use4k = devW >= 2560 && window.innerWidth >= 1200 && fast;
+    let playing = false;
+    const play = () => {
+      if (playing || document.hidden) return;
+      playing = true;
+      v.play().catch(() => { playing = false; v.poster = v.dataset.posterEnd; });
+    };
+    v.addEventListener('canplaythrough', play);
+    v.addEventListener('ended', () => { v.pause(); }); // stays on the assembled frame
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && !v.ended && v.readyState >= 3) play(); else if (document.hidden && !v.ended) { v.pause(); playing = false; } });
+    v.src = use4k ? v.dataset.src4k : v.dataset.src;
+    v.load();
+    // if the 4K file is slow to buffer, fall back to Full HD rather than keep the visitor waiting
+    if (use4k) setTimeout(() => { if (!playing && v.readyState < 4) { v.src = v.dataset.src; v.load(); } }, 3500);
+  };
+  if (heroVideo) heroVideo.preload = 'auto';
+
   /* ---------- Loader ---------- */
   const loader = $('.loader');
   const countEl = $('.js-count');
@@ -79,6 +108,7 @@ const CONFIG = {
     loader?.classList.add('is-done');
     body.classList.remove('is-loading');
     body.classList.add('is-ready');
+    setTimeout(startHeroVideo, 500);
     lenis?.start();
     if (hasGSAP) setTimeout(() => ScrollTrigger.refresh(), 200);
   };
