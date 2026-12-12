@@ -289,18 +289,18 @@ html:not(.has-scene) .hero__intro { display: none; }
 .showcase { position: relative; background: radial-gradient(ellipse 80% 70% at 50% 45%, #a3a3a3 0%, #6b6b6b 38%, #2b2b2b 78%, #141414 100%); color: var(--white); }
 .showcase__pin {
   position: relative; height: 100vh; height: 100svh; min-height: 620px; overflow: hidden;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 46vw) minmax(0, 1fr); align-items: center; gap: clamp(20px, 2.5vw, 40px);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 32vw) minmax(0, 1fr); align-items: center; gap: clamp(20px, 2.5vw, 40px);
   padding: 90px var(--pad) 60px; max-width: 1600px; margin: 0 auto;
 }
 .showcase__word {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
   font-weight: 800; font-size: clamp(180px, 34vw, 560px); line-height: 1;
-  color: rgba(255,255,255,.1); letter-spacing: -.05em;
+  color: rgba(255,255,255,.06); letter-spacing: -.05em;
 }
 .showcase__left { position: relative; z-index: 2; display: grid; gap: 22px; align-self: center; }
 .showcase__left .label { color: rgba(255,255,255,.75); }
 .showcase__title { font-size: clamp(36px, 4.6vw, 74px); line-height: 1.02; letter-spacing: -.03em; font-weight: 500; }
-.showcase__lead { color: rgba(255,255,255,.82); max-width: 340px; }
+.showcase__lead { color: rgba(255,255,255,.92); max-width: 340px; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
 .showcase__stage { position: relative; z-index: 2; margin: 0; display: grid; place-items: center; }
 .showcase__frames { position: relative; width: 100%; aspect-ratio: 1600 / 1085; }
 .showcase__frames img {
@@ -311,11 +311,11 @@ html:not(.has-scene) .hero__intro { display: none; }
 .showcase__frames img.is-active { opacity: 1; transform: none; }
 .showcase__shadow { position: absolute; bottom: -2%; left: 50%; width: 60%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.45), transparent); filter: blur(6px); }
 .showcase__steps { position: relative; z-index: 2; display: grid; gap: 4px; justify-self: end; max-width: 330px; width: 100%; }
-.showcase__steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.22); opacity: .38; transition: opacity .5s var(--ease); }
+.showcase__steps li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid rgba(255,255,255,.28); opacity: .6; transition: opacity .5s var(--ease); text-shadow: 0 1px 14px rgba(0,0,0,.35); }
 .showcase__steps li.is-active { opacity: 1; }
 .showcase__steps span { font-size: 12px; letter-spacing: .1em; padding-top: 4px; }
 .showcase__steps h3 { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
-.showcase__steps p { font-size: 14px; color: rgba(255,255,255,.8); margin-top: 2px; }
+.showcase__steps p { font-size: 15px; line-height: 1.5; color: rgba(255,255,255,.92); margin-top: 4px; }
 .showcase__counter { position: absolute; z-index: 2; left: var(--pad); bottom: 32px; font-size: 12px; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Services (sticky scroll showcase) ---------- */
@@ -613,7 +613,7 @@ html:not(.js) .process__line span { transform: none; }
   .showcase__word { font-size: 52vw; }
   .showcase__stage { height: auto; min-height: 0; }
   .showcase__stage { align-self: center; }
-  .showcase__frames { width: min(100%, 640px); }
+  .showcase__frames { width: min(76%, 460px); }
   .showcase__steps { justify-self: center; max-width: 420px; text-align: center; }
   .showcase__steps li { display: none; grid-template-columns: 1fr; gap: 6px; padding: 14px 0 0; border-top: 0; }
   .showcase__steps li.is-active { display: grid; animation: stepIn .7s var(--ease) both; }
@@ -643,7 +643,7 @@ html:not(.js) .process__line span { transform: none; }
   .deliver { grid-template-columns: 1fr; }
   .deliver li, .deliver li + li { padding: 24px 0 8px; border-left: 0; border-top: 1px solid var(--line); }
   .deliver li:first-child { border-top: 0; }
-  .showcase__frames { width: 112%; }
+  .showcase__frames { width: 86%; }
   .steps { grid-template-columns: 1fr; row-gap: 40px; }
   .vs { grid-template-columns: 1fr 1fr; }
   .vs__f { grid-column: 1 / -1; padding: 22px 0 8px !important; border-bottom: 0 !important; font-size: 15px; }

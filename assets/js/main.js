@@ -26,6 +26,11 @@ const CONFIG = {
   const hasGSAP = !!(window.gsap && window.ScrollTrigger);
   const body = document.body;
 
+  /* ---------- Fresh start on every load: top of the page, hero animation from the beginning ---------- */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+
   /* ---------- Config into DOM ---------- */
   $$('.js-year').forEach(el => (el.textContent = new Date().getFullYear()));
   $$('.js-email').forEach(a => { a.href = 'mailto:' + CONFIG.email; a.textContent = CONFIG.email; });
@@ -107,6 +112,7 @@ const CONFIG = {
     if (body.classList.contains('is-ready')) return;
     loader?.classList.add('is-done');
     body.classList.remove('is-loading');
+    window.scrollTo(0, 0); lenis?.scrollTo(0, { immediate: true, force: true }); // fresh start, even if the browser restored a position
     body.classList.add('is-ready');
     setTimeout(startHeroVideo, 500);
     lenis?.start();
@@ -448,11 +454,42 @@ const CONFIG = {
     updArrows();
   }
 
-  svcBtns.forEach((b, i) => b.addEventListener('click', () => {
+  const svcTarget = i => {
     const r = svcScroll.getBoundingClientRect();
-    const span = r.height - window.innerHeight;
-    scrollToTarget(window.scrollY + r.top + span * ((i + 0.5) / svcSlides.length));
-  }));
+    return window.scrollY + r.top + (r.height - window.innerHeight) * ((i + 0.5) / svcSlides.length);
+  };
+  const svcGo = i => {
+    if (lenis) lenis.scrollTo(svcTarget(i), { duration: 0.85 });
+    else window.scrollTo({ top: svcTarget(i), behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+  svcBtns.forEach((b, i) => b.addEventListener('click', () => svcGo(i)));
+
+  // One wheel gesture = one service. At the first/last service the wheel scrolls the page on as normal.
+  if (svcScroll && svcSlides.length) {
+    const inSvc = () => { const r = svcScroll.getBoundingClientRect(); return r.top <= 2 && r.bottom >= window.innerHeight - 2; };
+    let lockUntil = 0, gestureStart = 0, lastWheel = 0;
+    window.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX) || !inSvc()) return;
+      const dir = Math.sign(e.deltaY);
+      const next = svcIndex + dir;
+      if (next < 0 || next >= svcSlides.length) return;
+      e.preventDefault(); e.stopPropagation(); // Lenis must not scroll the page as well
+      const now = performance.now();
+      const newGesture = now - lastWheel > 180; // a pause means a fresh flick, not trackpad momentum
+      lastWheel = now;
+      if (now < lockUntil || (!newGesture && now - gestureStart < 1200)) return;
+      gestureStart = now; lockUntil = now + 750;
+      svcGo(next);
+    }, { passive: false, capture: true });
+    // touch screens: settle on the nearest service when the swipe ends
+    if (!finePointer) {
+      let t, touching = false;
+      const settle = () => { clearTimeout(t); t = setTimeout(() => { if (!touching && inSvc() && Math.abs(window.scrollY - svcTarget(svcIndex)) > 4) svcGo(svcIndex); }, 200); };
+      window.addEventListener('touchstart', () => { touching = true; clearTimeout(t); }, { passive: true });
+      window.addEventListener('touchend', () => { touching = false; settle(); }, { passive: true });
+      window.addEventListener('scroll', settle, { passive: true });
+    }
+  }
 
   /* ---------- Lightbox ---------- */
   const lb = $('#lightbox');
