@@ -193,7 +193,7 @@ html:not(.js) .loader { display: none; }
 
 /* ---------- Hero (pinned; headline reveals on scroll) ---------- */
 .hero { position: relative; background: var(--black); }
-.hero__stage { --ws: clamp(76px, 17.4vw, 330px); position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; }
+.hero__stage { --ws: clamp(58px, 12vw, 230px); position: relative; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; }
 /* product sits above the AEROFEB wordmark, never behind it */
 .hero__media { position: absolute; top: 64px; left: 0; right: 0; bottom: calc(var(--ws) * .74); z-index: 0; transform-origin: 50% 50%; }
 .hero__media img, .hero__video {
@@ -628,7 +628,7 @@ html:not(.js) .process__line span { transform: none; }
   .hero__ctas .btn { flex: 1 1 auto; }
   .hero__intro { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .hero__intro > span:not(.hero__cue) { display: none; }
-  .hero__stage { --ws: 22vw; }
+  .hero__stage { --ws: 16vw; }
   .intro__facts { grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
   .deliver { grid-template-columns: 1fr; }
   .deliver li, .deliver li + li { padding: 24px 0 8px; border-left: 0; border-top: 1px solid var(--line); }
