@@ -5,8 +5,8 @@
 
 /* ----- EDIT THESE: contact details ----- */
 const CONFIG = {
-  email: 'hello@aerofeb.com',          // TODO: real email
-  whatsapp: '',                        // TODO: number with country code, digits only, e.g. '923001234567'
+  email: 'aerofebofficial@gmail.com',
+  whatsapp: '923234757004',            // country code + number, digits only
   formEndpoint: '',                    // optional: e.g. Formspree URL 'https://formspree.io/f/xxxx' — if empty the form opens the visitor's email app
   social: {
     instagram: '',                     // TODO: full profile URLs
@@ -42,7 +42,7 @@ const CONFIG = {
   /* ---------- Smooth scroll (Lenis) ---------- */
   let lenis = null;
   if (window.Lenis && !reduceMotion) {
-    lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    lenis = new window.Lenis({ lerp: 0.11, wheelMultiplier: 1, touchMultiplier: 1, smoothWheel: true }); // responsive, not floaty
     if (hasGSAP) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(time => lenis.raf(time * 1000));
@@ -53,7 +53,7 @@ const CONFIG = {
     }
   }
   const scrollToTarget = (target) => {
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.1 });
     else (typeof target === 'number' ? window.scrollTo({ top: target, behavior: reduceMotion ? 'auto' : 'smooth' }) : target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }));
   };
   $$('a[href^="#"]').forEach(a => {
@@ -248,7 +248,7 @@ const CONFIG = {
     // Hero: pinned — product + giant word first, headline reveals as you scroll
     document.documentElement.classList.add('has-scene');
     const heroTl = gsap.timeline({
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + window.innerHeight * 1.4, pin: '.hero__stage', scrub: 0.8, anticipatePin: 1 }
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => '+=' + window.innerHeight * 1.4, pin: '.hero__stage', scrub: 0.8 }
     });
     heroTl
       .fromTo('.hero__intro', { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.2, ease: 'none', immediateRender: false }, 0)
@@ -267,31 +267,14 @@ const CONFIG = {
     ScrollTrigger.create({
       trigger: '.showcase',
       start: 'top top',
-      end: () => '+=' + window.innerHeight * 2.4,
+      end: () => '+=' + window.innerHeight * 1.8,
       pin: '.showcase__pin',
       pinSpacing: true,
       scrub: true,
-      anticipatePin: 1,
       onUpdate: self => setFrame(Math.min(frames.length - 1, Math.floor(self.progress * frames.length * 0.999)))
     });
-    gsap.fromTo('.showcase__frames', { rotate: -4, scale: .92 }, { rotate: 3, scale: 1.04, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, scrub: true } });
+    gsap.fromTo('.showcase__frames', { scale: .95 }, { scale: 1.03, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top top', end: () => '+=' + window.innerHeight * 1.8, scrub: true } });
     gsap.fromTo('.showcase__word', { xPercent: 12 }, { xPercent: -12, ease: 'none', scrollTrigger: { trigger: '.showcase', start: 'top bottom', end: () => '+=' + window.innerHeight * 3.4, scrub: true } });
-
-    // Work: horizontal scroll on desktop
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 901px)', () => {
-      const track = $('.work__track');
-      const pin = $('.work__pin');
-      track.style.overflow = 'visible';
-      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-      const tween = workST = gsap.to(track, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
-      });
-      const wordTween = gsap.to('.work__word', { xPercent: -30, ease: 'none', scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), scrub: true } });
-      return () => { workST = null; track.style.overflow = ''; gsap.set(track, { clearProps: 'transform' }); tween.kill(); wordTween.kill(); };
-    });
 
     // Section titles subtle skew/parallax
     $$('.contact__word').forEach(el => gsap.fromTo(el, { xPercent: -42 }, { xPercent: -58, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } }));
@@ -411,6 +394,35 @@ const CONFIG = {
     updWork();
   }
 
+  // Desktop: the portfolio strip scrolls sideways only while the cursor is over it.
+  // Once it reaches either end the wheel goes back to scrolling the page, so nobody is forced through it.
+  if (workTrack && finePointer) {
+    const wideMQ = window.matchMedia('(min-width: 901px)');
+    const word = $('.work__word');
+    let target = null, raf = 0;
+    const step = () => {
+      const cur = workTrack.scrollLeft, d = target - cur;
+      if (Math.abs(d) < 1) { workTrack.scrollLeft = target; target = null; raf = 0; return; }
+      workTrack.scrollLeft = cur + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16);
+      raf = requestAnimationFrame(step);
+    };
+    workTrack.addEventListener('wheel', e => {
+      if (!wideMQ.matches || e.ctrlKey) return;
+      const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const d = raw * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? workTrack.clientWidth : 1);
+      const max = workTrack.scrollWidth - workTrack.clientWidth;
+      const base = target ?? workTrack.scrollLeft;
+      if ((d > 0 && base >= max - 1) || (d < 0 && base <= 1)) return; // at an end: let the page scroll on
+      e.preventDefault(); e.stopPropagation(); // keep Lenis from also scrolling the page
+      target = clamp(base + d, 0, max);
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false });
+    if (word) workTrack.addEventListener('scroll', () => {
+      const max = workTrack.scrollWidth - workTrack.clientWidth || 1;
+      word.style.transform = `translate(${-30 * workTrack.scrollLeft / max}%, -50%)`;
+    }, { passive: true });
+  }
+
   // portfolio side arrows: jump card-by-card (desktop moves the pinned scroll, phones scroll the strip)
   const workArrowPrev = $('.work__arrow--prev');
   const workArrowNext = $('.work__arrow--next');
@@ -428,8 +440,7 @@ const CONFIG = {
     const stops = () => { const pad = parseFloat(getComputedStyle(workTrack).paddingLeft) || 0; return items.map(el => Math.max(0, el.offsetLeft - pad)); };
     workArrowNext.addEventListener('click', () => { const p = pos(); const n = stops().find(x => x > p + 8); go(n === undefined ? range() : n); });
     workArrowPrev.addEventListener('click', () => { const p = pos(); const n = stops().reverse().find(x => x < p - 8); go(n === undefined ? 0 : n); });
-    // phones snap to the last card (not the end panel), so the next arrow hides there
-    const updArrows = () => { const p = pos(), r = range(), last = st() ? r : Math.min(r, Math.max(...stops().slice(0, -1))); workArrowPrev.classList.toggle('is-hidden', p < 6); workArrowNext.classList.toggle('is-hidden', p > last - 6); };
+    const updArrows = () => { const p = pos(), r = range(), last = r; workArrowPrev.classList.toggle('is-hidden', p < 6); workArrowNext.classList.toggle('is-hidden', p > last - 6); };
     window.addEventListener('scroll', updArrows, { passive: true });
     if (lenis) lenis.on('scroll', updArrows);
     workTrack.addEventListener('scroll', updArrows, { passive: true });
