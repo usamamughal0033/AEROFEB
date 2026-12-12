@@ -252,8 +252,8 @@ const CONFIG = {
     });
     heroTl
       .fromTo('.hero__intro', { opacity: 1, y: 0 }, { opacity: 0, y: -16, duration: 0.2, ease: 'none', immediateRender: false }, 0)
-      .to('.hero__word', { yPercent: -35, opacity: 0, duration: 0.55, ease: 'power1.in' }, 0)
-      .to('.hero__media', { scale: 1.08, duration: 1, ease: 'none' }, 0)
+      .to('.hero__word', { yPercent: 30, opacity: 0, duration: 0.4, ease: 'power1.in' }, 0)
+      .to('.hero__media', { scale: 1.06, duration: 1, ease: 'none' }, 0)
       .to('.hero__dim', { opacity: 1, duration: 0.5, ease: 'none' }, 0.2)
       .fromTo('.hero__eyebrow', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.38)
       .fromTo('.hero__title .line-mask > span', { yPercent: 115 }, { yPercent: 0, stagger: 0.07, duration: 0.32, ease: 'power3.out' }, 0.42)
