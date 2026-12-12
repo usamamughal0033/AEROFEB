@@ -402,8 +402,7 @@ html:not(.has-scene) .hero__intro { display: none; }
 /* cards take each render's own shape — nothing is cropped */
 .work { --cardH: clamp(300px, 56vh, 540px); }
 .card { margin: 0; flex: 0 0 auto; display: flex; flex-direction: column; scroll-snap-align: start; }
-.card__btn { display: block; overflow: hidden; border-radius: 4px; background: transparent; cursor: none; }
-@media (hover: none), (pointer: coarse) { .card__btn { cursor: pointer; } }
+.card__btn { display: block; overflow: hidden; border-radius: 4px; background: transparent; cursor: pointer; }
 .card__btn img {
   /* fixed height + width from the img's width/height attributes = known size before the lazy image loads */
   height: var(--cardH); width: auto; max-width: min(86vw, 900px); object-fit: contain; object-position: center bottom;

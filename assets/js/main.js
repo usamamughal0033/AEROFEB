@@ -330,10 +330,10 @@ const CONFIG = {
       requestAnimationFrame(loop);
     })();
     document.addEventListener('mouseover', e => {
-      const view = e.target.closest('.card__btn');
+      // portfolio images keep the plain cursor (no "View" bubble)
+      const onCard = e.target.closest('.card__btn');
       const link = e.target.closest('a, button, summary, input, textarea, select, label');
-      cursor.classList.toggle('is-view', !!view);
-      cursor.classList.toggle('is-link', !view && !!link);
+      cursor.classList.toggle('is-link', !onCard && !!link);
     });
   } else cursor?.remove();
 
