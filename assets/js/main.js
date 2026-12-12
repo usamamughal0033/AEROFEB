@@ -210,6 +210,7 @@ const CONFIG = {
   // preload all frames so swaps are instant
   frames.forEach(f => { f.loading = 'eager'; });
 
+  let workST = null; // desktop horizontal-scroll tween (its .scrollTrigger drives the portfolio)
   /* ---------- GSAP scroll scenes ---------- */
   if (hasGSAP && !reduceMotion) {
     gsap.registerPlugin(ScrollTrigger);
@@ -253,13 +254,13 @@ const CONFIG = {
       const pin = $('.work__pin');
       track.style.overflow = 'visible';
       const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-      const tween = gsap.to(track, {
+      const tween = workST = gsap.to(track, {
         x: () => -distance(),
         ease: 'none',
         scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 }
       });
       const wordTween = gsap.to('.work__word', { xPercent: -30, ease: 'none', scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + distance(), scrub: true } });
-      return () => { track.style.overflow = ''; gsap.set(track, { clearProps: 'transform' }); tween.kill(); wordTween.kill(); };
+      return () => { workST = null; track.style.overflow = ''; gsap.set(track, { clearProps: 'transform' }); tween.kill(); wordTween.kill(); };
     });
 
     // Section titles subtle skew/parallax
@@ -378,6 +379,32 @@ const CONFIG = {
     workTrack.addEventListener('scroll', updWork, { passive: true });
     window.addEventListener('resize', updWork);
     updWork();
+  }
+
+  // portfolio side arrows: jump card-by-card (desktop moves the pinned scroll, phones scroll the strip)
+  const workArrowPrev = $('.work__arrow--prev');
+  const workArrowNext = $('.work__arrow--next');
+  if (workTrack && workArrowPrev && workArrowNext) {
+    const items = $$('.work__track > .card, .work__track > .work__end');
+    const st = () => (workST && workST.scrollTrigger) || null;
+    const range = () => { const t = st(); return t ? t.end - t.start : workTrack.scrollWidth - workTrack.clientWidth; };
+    const pos = () => { const t = st(); return t ? clamp(window.scrollY - t.start, 0, range()) : workTrack.scrollLeft; };
+    const go = x => {
+      x = clamp(x, 0, range());
+      const t = st();
+      if (t) scrollToTarget(t.start + x + 1);
+      else workTrack.scrollTo({ left: x, behavior: reduceMotion ? 'auto' : 'smooth' });
+    };
+    const stops = () => { const pad = parseFloat(getComputedStyle(workTrack).paddingLeft) || 0; return items.map(el => Math.max(0, el.offsetLeft - pad)); };
+    workArrowNext.addEventListener('click', () => { const p = pos(); const n = stops().find(x => x > p + 8); go(n === undefined ? range() : n); });
+    workArrowPrev.addEventListener('click', () => { const p = pos(); const n = stops().reverse().find(x => x < p - 8); go(n === undefined ? 0 : n); });
+    // phones snap to the last card (not the end panel), so the next arrow hides there
+    const updArrows = () => { const p = pos(), r = range(), last = st() ? r : Math.min(r, Math.max(...stops().slice(0, -1))); workArrowPrev.classList.toggle('is-hidden', p < 6); workArrowNext.classList.toggle('is-hidden', p > last - 6); };
+    window.addEventListener('scroll', updArrows, { passive: true });
+    if (lenis) lenis.on('scroll', updArrows);
+    workTrack.addEventListener('scroll', updArrows, { passive: true });
+    window.addEventListener('resize', updArrows);
+    updArrows();
   }
 
   svcBtns.forEach((b, i) => b.addEventListener('click', () => {
